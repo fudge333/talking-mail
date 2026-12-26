@@ -1,3 +1,4 @@
+import atexit
 """Talking Mail audio-device discovery and routing."""
 
 import json
@@ -151,3 +152,29 @@ def speak(text, voice, speed, device=""):
         check=True,
         timeout=120,
     )
+
+
+
+# TALKING MAIL SPEECH LIFECYCLE
+
+def cleanup_talking_mail_speech():
+    global SPEECH_PROCESS
+
+    process = SPEECH_PROCESS
+
+    if process is None:
+        return
+
+    if process.poll() is None:
+        process.terminate()
+
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+    SPEECH_PROCESS = None
+
+
+atexit.register(cleanup_talking_mail_speech)
