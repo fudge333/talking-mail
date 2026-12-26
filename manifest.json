@@ -1,9 +1,9 @@
 {
   "manifest_version": 2,
-  "name": "Run Script Filter",
-  "description": "Adds a 'Run Script' action to mail filters - execute external scripts when emails arrive",
-  "version": "1.0.0",
-  "author": "Local Development",
+  "name": "Talking Mail",
+  "description": "Accessible Thunderbird email notifications with configurable speech, voices and account announcements.",
+  "version": "0.1.2",
+  "author": "Rob Whyte (Fudge)",
   "applications": {
     "gecko": {
       "id": "run-script-filter@local.dev",
@@ -12,27 +12,50 @@
     }
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": [
+      "background.js",
+      "diagnostic-log.js",
+      "incoming-mail.js"
+    ]
   },
   "permissions": [
-    "messagesRead"
+    "messagesRead",
+    "storage",
+    "accountsRead",
+    "http://127.0.0.1/*"
   ],
   "experiment_apis": {
     "WindowListener": {
       "schema": "api/WindowListener/schema.json",
       "parent": {
-        "scopes": ["addon_parent"],
-        "paths": [["WindowListener"]],
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "WindowListener"
+          ]
+        ],
         "script": "api/WindowListener/implementation.js"
       }
     },
     "DomContentScript": {
       "schema": "api/DomContentScript/schema.json",
       "parent": {
-        "scopes": ["addon_parent"],
-        "paths": [["DomContentScript"]],
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "DomContentScript"
+          ]
+        ],
         "script": "api/DomContentScript/implementation.js"
       }
     }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
   }
 }

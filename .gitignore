@@ -1,0 +1,25 @@
+# Development backups
+*.before-*
+*.backup-*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated packages
+*.xpi
+
+# Development tests
+voice-test/
+
+# Logs
+*.log
+
+# Editor files
+*~
+*.swp
+*.swo
+
+# No bundled notification sounds
+assets/

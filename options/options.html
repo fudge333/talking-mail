@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talking Mail Settings</title>
+<style>
+body { font: 1rem sans-serif; max-width: 50rem; padding: 1rem; }
+fieldset { margin: 1rem 0; padding: 1rem; }
+label { display: block; margin: .7rem 0; }
+input, select { font: inherit; }
+input[type="text"] { width: 90%; }
+button { font: inherit; margin: .5rem 0; }
+</style>
+</head>
+<body>
+<h1>Talking Mail Settings</h1>
+
+<label>
+<input type="checkbox" id="enabled">
+Enable mail notifications
+</label>
+
+
+<section aria-labelledby="audio-heading">
+<h2 id="audio-heading">Audio output</h2>
+
+<label for="sound-device">Notification sound device</label>
+<select id="sound-device"></select>
+
+<button type="button" id="test-sound">Test sound</button>
+
+<label for="speech-device">Spoken notification device</label>
+<select id="speech-device"></select>
+
+<button type="button" id="test-speech">Test speech</button>
+
+<button type="button" id="refresh-devices">
+Refresh audio devices
+</button>
+</section>
+
+
+<section aria-labelledby="sounds-heading">
+<h2 id="sounds-heading">Notification sounds</h2>
+
+<fieldset>
+<legend>Sound configuration</legend>
+
+<label>
+<input type="radio" name="sound-mode"
+       value="global" checked>
+Use one sound for all accounts
+</label>
+
+<label>
+<input type="radio" name="sound-mode"
+       value="per-account">
+Personalise sounds for individual accounts
+</label>
+</fieldset>
+
+<label for="global-sound">
+Choose global notification sound
+</label>
+<input type="file" id="global-sound"
+       accept=".wav,.ogg,audio/wav,audio/ogg">
+
+<button type="button" id="test-global-sound">
+Test global sound
+</button>
+</section>
+
+
+<section aria-labelledby="schedule-heading">
+<h2 id="schedule-heading">Notification schedule</h2>
+
+<fieldset>
+<legend>When should Talking Mail notify you?</legend>
+
+<label>
+<input type="radio" name="notification-schedule"
+       value="always" checked>
+Always notify
+</label>
+
+<label>
+<input type="radio" name="notification-schedule"
+       value="scheduled">
+Use a schedule
+</label>
+</fieldset>
+
+<fieldset id="schedule-times">
+<legend>Notification hours</legend>
+
+<label for="schedule-start">Start time</label>
+<input type="time" id="schedule-start" value="06:00">
+
+<label for="schedule-end">End time</label>
+<input type="time" id="schedule-end" value="22:00">
+
+<p>Notifications are silent outside these hours.</p>
+</fieldset>
+
+<label>
+<input type="checkbox" id="do-not-disturb">
+Do Not Disturb: temporarily silence Talking Mail
+</label>
+</section>
+
+
+<section aria-labelledby="message-details-heading">
+<h2 id="message-details-heading">Spoken notification details</h2>
+
+<fieldset>
+<legend>When one new message arrives</legend>
+
+<label>
+<input type="radio" name="message-details"
+       value="account">
+Announce account only
+</label>
+
+<label>
+<input type="radio" name="message-details"
+       value="sender-subject" checked>
+Include sender and subject
+</label>
+</fieldset>
+
+<p>
+Sender and subject details may be overheard when
+notifications play through speakers.
+</p>
+</section>
+
+
+<section aria-labelledby="diagnostics-heading">
+<h2 id="diagnostics-heading">Diagnostics</h2>
+
+<label>
+<input type="checkbox" id="diagnostic-logging">
+Enable diagnostic logging
+</label>
+
+<p>
+Diagnostic logging is off by default.
+The log retains up to 10 KB of recent entries.
+Sender names, subjects and message bodies are not recorded.
+</p>
+
+<button type="button" id="view-diagnostic-log">
+View diagnostic log
+</button>
+
+<button type="button" id="clear-diagnostic-log">
+Clear diagnostic log
+</button>
+
+<label for="diagnostic-log-view">
+Diagnostic log contents
+</label>
+
+<textarea id="diagnostic-log-view"
+          rows="12"
+          cols="70"
+          readonly
+          spellcheck="false"></textarea>
+</section>
+
+<h2>Email accounts</h2>
+<div id="accounts"></div>
+
+<button id="save" type="button">Save settings</button>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+
+<script src="options.js"></script>
+</body>
+</html>

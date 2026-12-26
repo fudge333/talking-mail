@@ -27,3 +27,32 @@
 
   console.log("Run Script Filter: Background initialized");
 })();
+
+
+// TALKING MAIL VOICE DISCOVERY
+(function() {
+  console.log("Talking Mail: Starting voice discovery");
+
+  if (!("speechSynthesis" in globalThis)) {
+    console.log("Talking Mail: speechSynthesis unavailable");
+    return;
+  }
+
+  function listVoices() {
+    const voices = speechSynthesis.getVoices();
+
+    console.log(
+      "Talking Mail: Available voices:",
+      voices.length
+    );
+
+    voices.forEach((voice, index) => {
+      console.log(
+        `Talking Mail: ${index}: ${voice.name} (${voice.lang})`
+      );
+    });
+  }
+
+  listVoices();
+  speechSynthesis.addEventListener("voiceschanged", listVoices);
+})();
