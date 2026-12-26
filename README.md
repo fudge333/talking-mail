@@ -6,6 +6,119 @@ Developer: Rob Whyte (Fudge)
 Version: 0.1.2 beta
 Licence: GNU GPL version 3.0
 
+## Why Talking Mail?
+
+Talking Mail was born out of a simple frustration: receiving
+an email shouldn't mean having to stop what you're doing
+just to find out whether it deserves your attention.
+
+### The problem
+
+Thunderbird can notify users when email arrives, and screen
+readers such as Orca make it possible to navigate and read
+messages.
+
+However, there is a gap between receiving a notification
+and knowing what that notification actually means.
+
+A notification sound tells you something has happened,
+but not necessarily which email account received a message,
+who sent it or what it's about.
+
+For blind and visually impaired users, discovering those
+details can require switching applications, navigating
+folders and examining messages.
+
+That can interrupt whatever you're doing.
+
+### Our solution
+
+Talking Mail gives incoming email a voice.
+
+Instead of simply hearing a notification sound, you might
+hear:
+
+> New mail in The Fudge. From Lisa. Subject: Dinner tomorrow.
+
+Or, when several messages arrive:
+
+> Five new messages in Gmail.
+
+The information is delivered automatically, without
+requiring you to open Thunderbird.
+
+### Everyday benefits
+
+**Less interruption**
+
+Continue working or doing other activities while Talking
+Mail announces incoming messages.
+
+**Know which account received mail**
+
+Identify incoming mail across multiple accounts without
+constantly checking individual inboxes.
+
+**Personalised voices**
+
+Assign different voices, spoken account names and speech
+rates to make notifications easier to recognise.
+
+**Independent audio routing**
+
+Send notification sounds to speakers while keeping spoken
+notifications on a headset, or choose another combination.
+
+Talking Mail is designed to complement Orca rather than
+interfere with its normal speech.
+
+**Your own notification sounds**
+
+Choose WAV or OGG sounds for all accounts or personalise
+them individually.
+
+Talking Mail does not require or bundle a default sound.
+
+**Quiet hours**
+
+Choose when notifications are allowed and when Talking
+Mail should remain silent.
+
+Do Not Disturb provides an additional way to temporarily
+silence notifications.
+
+**Privacy and control**
+
+Choose whether single-message announcements include
+sender and subject information.
+
+Message bodies are not announced.
+
+### Accessibility without unnecessary complexity
+
+Talking Mail does not replace Thunderbird or Orca.
+
+Thunderbird manages your email. Orca helps you interact
+with your computer.
+
+Talking Mail fills the gap between them by making useful
+incoming-mail information available automatically.
+
+Although accessibility motivated its development, the
+convenience of hands-free notifications can benefit anyone.
+
+### Our philosophy
+
+Technology should adapt to how people live and work,
+rather than continually demanding their attention.
+
+Talking Mail turns a basic email alert into a useful
+spoken announcement, helping people stay informed without
+constantly checking their inbox.
+
+The project is open source so others can use it, improve
+it and contribute.
+
 ## Features
 
 - Spoken incoming-mail announcements.
