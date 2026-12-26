@@ -13,6 +13,9 @@ from pathlib import Path
 
 from audio_devices import devices, play_sound, speak
 
+import hmac
+import secrets
+
 HOST = "127.0.0.1"
 PORT = 18765
 
@@ -178,7 +181,66 @@ def notification(data, sound=True, speech=True):
     )
 
 
+
+# TALKING MAIL AUTHENTICATION
+
+TOKEN_FILE = Path.home() / ".config/talking-mail/token"
+
+
+def load_auth_token():
+    TOKEN_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    TOKEN_FILE.parent.chmod(0o700)
+
+    if not TOKEN_FILE.exists():
+        token = secrets.token_hex(32)
+        fd = os.open(
+            TOKEN_FILE,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+            0o600,
+        )
+        with os.fdopen(fd, "w") as output:
+            output.write(token + "\n")
+
+    TOKEN_FILE.chmod(0o600)
+    return TOKEN_FILE.read_text().strip()
+
+
+AUTH_TOKEN = load_auth_token()
+
+
+def allowed_origin(origin):
+    if not origin:
+        return True
+
+    return (
+        origin.startswith("moz-extension://")
+        and "/" not in origin[len("moz-extension://"):]
+    )
+
+
 class Handler(BaseHTTPRequestHandler):
+
+    def authenticated(self):
+        supplied = self.headers.get("X-Talking-Mail-Token", "")
+        return hmac.compare_digest(supplied, AUTH_TOKEN)
+
+    def authorised_request(self):
+        if not allowed_origin(self.headers.get("Origin", "")):
+            self.respond(403, {"error": "Origin rejected"})
+            return False
+
+        if not self.authenticated():
+            self.respond(401, {"error": "Authentication required"})
+            return False
+
+        return True
+
+    def cors_headers(self):
+        origin = self.headers.get("Origin", "")
+
+        if origin and allowed_origin(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
 
     def respond(self, code, data):
         body = json.dumps(data).encode("utf-8")
@@ -190,14 +252,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Length", str(len(body))
         )
+        self.cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
     def do_OPTIONS(self):
+        if not allowed_origin(self.headers.get("Origin", "")):
+            self.respond(403, {"error": "Origin rejected"})
+            return
+
         self.send_response(204)
+        self.cors_headers()
         self.send_header(
             "Access-Control-Allow-Headers",
-            "Content-Type"
+            "Content-Type, X-Talking-Mail-Token"
         )
         self.send_header(
             "Access-Control-Allow-Methods",
@@ -206,6 +274,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if not self.authorised_request():
+            return
+
         if self.path == "/devices":
             try:
                 self.respond(200, {
@@ -222,6 +293,9 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):
+        if not self.authorised_request():
+            return
+
         if self.path not in (
             "/notify",
             "/test-sound",

@@ -1,6 +1,15 @@
 "use strict";
 
 const api = globalThis.messenger || globalThis.browser;
+
+async function talkingMailToken() {
+  const saved = await api.storage.local.get({
+    talkingMailBridgeToken: ""
+  });
+
+  return saved.talkingMailBridgeToken;
+}
+
 const accountsContainer = document.getElementById("accounts");
 const status = document.getElementById("status");
 
@@ -103,22 +112,7 @@ async function loadSettings() {
             count: 30
           };
 
-          const response = await fetch(
-            "http://127.0.0.1:18765/notify",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify(payload)
-            }
-          );
-
-          if (!response.ok) {
-            throw new Error(
-              `Bridge returned ${response.status}`
-            );
-          }
+          await bridgeRequest("/notify", payload);
 
           status.textContent =
             `Testing ${account.name}.`;
@@ -230,6 +224,10 @@ async function saveSettings() {
     await saveSchedulePreferences();
     await saveMessageDetails();
     await saveDiagnosticPreferences();
+    await api.storage.local.set({
+      talkingMailBridgeToken:
+        document.getElementById("bridge-token").value.trim()
+    });
 
     announceStatus("Talking Mail settings saved.");
 
@@ -241,7 +239,19 @@ async function saveSettings() {
 document.getElementById("save")
   .addEventListener("click", saveSettings);
 
-loadSettings();
+async function initialiseTalkingMailSettings() {
+  const token = await talkingMailToken();
+
+  document.getElementById("bridge-token").value = token;
+
+  await loadSettings();
+  await refreshAudioDevices();
+}
+
+initialiseTalkingMailSettings().catch(error => {
+  status.textContent =
+    `Settings initialisation failed: ${error.message}`;
+});
 
 
 // TALKING MAIL AUDIO DEVICE SETTINGS
@@ -252,9 +262,14 @@ const speechDevice = document.getElementById("speech-device");
 const bridgeURL = "http://127.0.0.1:18765";
 
 async function bridgeRequest(path, data) {
+  const token = document.getElementById("bridge-token").value.trim();
+
   const response = await fetch(bridgeURL + path, {
     method: data === undefined ? "GET" : "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: {
+      "Content-Type": "application/json",
+      "X-Talking-Mail-Token": token
+    },
     ...(data === undefined ? {} : {
       body: JSON.stringify(data)
     })
@@ -319,9 +334,28 @@ document.getElementById("refresh-devices")
 document.getElementById("test-sound")
   .addEventListener("click", async () => {
     try {
-      await bridgeRequest("/test-sound", {
-        soundDevice: soundDevice.value
+      const file =
+        document.getElementById("global-sound").files[0];
+
+      const saved = await api.storage.local.get({
+        talkingMailGlobalSound: null
       });
+
+      const sound = file
+        ? await readSound(file)
+        : saved.talkingMailGlobalSound;
+
+      if (!sound) {
+        throw new Error(
+          "Choose a WAV or OGG notification sound first."
+        );
+      }
+
+      await bridgeRequest("/test-sound", {
+        soundDevice: soundDevice.value,
+        soundData: sound
+      });
+
       status.textContent = "Sound test requested.";
     } catch (error) {
       status.textContent = error.message;
@@ -340,7 +374,6 @@ document.getElementById("test-speech")
     }
   });
 
-refreshAudioDevices();
 
 
 // TALKING MAIL ACCESSIBLE STATUS

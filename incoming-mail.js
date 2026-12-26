@@ -50,12 +50,18 @@ async function talkingMailNotify(accountId, count, message = null) {
     subject: count === 1 ? message?.subject || "" : ""
   };
 
+  const authSettings = await talkingMailAPI.storage.local.get({
+    talkingMailBridgeToken: ""
+  });
+
   const response = await fetch(
     "http://127.0.0.1:18765/notify",
     {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "X-Talking-Mail-Token":
+          authSettings.talkingMailBridgeToken
       },
       body: JSON.stringify(payload)
     }
