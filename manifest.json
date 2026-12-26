@@ -1,0 +1,38 @@
+{
+  "manifest_version": 2,
+  "name": "Run Script Filter",
+  "description": "Adds a 'Run Script' action to mail filters - execute external scripts when emails arrive",
+  "version": "1.0.0",
+  "author": "Local Development",
+  "applications": {
+    "gecko": {
+      "id": "run-script-filter@local.dev",
+      "strict_min_version": "115.0",
+      "strict_max_version": "162.*"
+    }
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "permissions": [
+    "messagesRead"
+  ],
+  "experiment_apis": {
+    "WindowListener": {
+      "schema": "api/WindowListener/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["WindowListener"]],
+        "script": "api/WindowListener/implementation.js"
+      }
+    },
+    "DomContentScript": {
+      "schema": "api/DomContentScript/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["DomContentScript"]],
+        "script": "api/DomContentScript/implementation.js"
+      }
+    }
+  }
+}
